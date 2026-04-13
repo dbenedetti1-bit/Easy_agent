@@ -124,15 +124,25 @@ Per questa lezione **non è obbligatoria**.
 
 Profilo di riferimento: [github.com/dbenedetti1-bit](https://github.com/dbenedetti1-bit).
 
-1. Crea un **nuovo repository** vuoto sul tuo account (es. nome `Easy_agent_01`), **senza** README/licenza generati dal sito se hai già i commit locali.
-2. Nella cartella del progetto, collega il remoto e invia il branch `main`:
+1. **Prima** crea il repository **sul sito GitHub** (altrimenti `git push` risponde `Repository not found`): apri [github.com/new](https://github.com/new), scegli un nome (es. `Easy_agent_01`), lascia il repo **vuoto** (nessun README, nessuna licenza, nessun `.gitignore` generato dal sito), poi **Create repository**.
+2. Nella cartella del progetto, collega il remoto **con lo stesso nome** che hai appena creato e invia il branch `main`:
 
    ```bash
    git remote add origin https://github.com/dbenedetti1-bit/Easy_agent_01.git
    git push -u origin main
    ```
 
-   Se `origin` esiste già con un URL sbagliato: `git remote set-url origin https://github.com/dbenedetti1-bit/Easy_agent_01.git`
+   Se hai già eseguito `git remote add origin ...` con un URL sbagliato, **non** ripetere `add`: correggi con:
+
+   ```bash
+   git remote set-url origin https://github.com/dbenedetti1-bit/Easy_agent_01.git
+   git remote -v
+   git push -u origin main
+   ```
+
+   Sostituisci `Easy_agent_01` nell’URL se sul sito hai creato il repo con un altro nome (es. `Easy_agent`).
+
+**Se compare ancora `Repository not found`:** il repo non esiste ancora, oppure l’URL non coincide col nome reale; in rari casi GitHub mostra lo stesso messaggio se **non sei autenticato** (HTTPS con password non più accettata: usa un **Personal Access Token** o `gh auth login`).
 
    Con **GitHub CLI** (`gh`), da questa cartella:
 
