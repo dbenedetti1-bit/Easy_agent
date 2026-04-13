@@ -120,6 +120,20 @@ Per questa lezione **non è obbligatoria**.
 - **Memoria di sessione**: è già la lista `history` in RAM durante l’esecuzione di `agent.py` (contesto multi-turno tra una domanda e l’altra).
 - **Memoria persistente** (file JSON, SQLite, vector DB): utile se vuoi progetti più lunghi (portfolio, ricerca su molte lezioni). Aggiunge complessità (privacy, path, dimensioni). Per una prima demo si consiglia di restare **stateless tra un riavvio e l’altro**, oppure di salvare solo un riassunto manuale come esercizio avanzato.
 
+## Pubblicare il progetto su GitHub
+
+1. Crea un **nuovo repository** vuoto su GitHub (senza README/licenza generati dal sito, se hai già il commit locale).
+2. Nella cartella del progetto, collega il remoto e invia il branch `main` (sostituisci `USER` e `REPO`):
+
+   ```bash
+   git remote add origin https://github.com/USER/REPO.git
+   git push -u origin main
+   ```
+
+   Con **GitHub CLI** (`gh`), da questa cartella: `gh repo create REPO --public --source=. --remote=origin --push`
+
+3. **Cosa è nel repository**: codice, `prompts.yaml`, `.env.template`, `README.md`, cartella **`Partite/`** con i `.txt` di esempio. **Non** vengono tracciati `.env`, `venv/`, log `debug-*.log` e (per default) la cartella locale **`Files/`** se la usi solo come dati personali; per versionarla, rimuovi `Files/` da `.gitignore`.
+
 ## Sicurezza e buone pratiche
 
 - **Non committare `.env`**: contiene configurazione e possibili segreti (`API_KEY` è riservato a estensioni future). Su GitHub va solo **`.env.template`**.
