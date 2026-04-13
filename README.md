@@ -122,15 +122,25 @@ Per questa lezione **non è obbligatoria**.
 
 ## Pubblicare il progetto su GitHub
 
-1. Crea un **nuovo repository** vuoto su GitHub (senza README/licenza generati dal sito, se hai già il commit locale).
-2. Nella cartella del progetto, collega il remoto e invia il branch `main` (sostituisci `USER` e `REPO`):
+Profilo di riferimento: [github.com/dbenedetti1-bit](https://github.com/dbenedetti1-bit).
+
+1. Crea un **nuovo repository** vuoto sul tuo account (es. nome `Easy_agent_01`), **senza** README/licenza generati dal sito se hai già i commit locali.
+2. Nella cartella del progetto, collega il remoto e invia il branch `main`:
 
    ```bash
-   git remote add origin https://github.com/USER/REPO.git
+   git remote add origin https://github.com/dbenedetti1-bit/Easy_agent_01.git
    git push -u origin main
    ```
 
-   Con **GitHub CLI** (`gh`), da questa cartella: `gh repo create REPO --public --source=. --remote=origin --push`
+   Se `origin` esiste già con un URL sbagliato: `git remote set-url origin https://github.com/dbenedetti1-bit/Easy_agent_01.git`
+
+   Con **GitHub CLI** (`gh`), da questa cartella:
+
+   ```bash
+   gh repo create Easy_agent_01 --public --source=. --remote=origin --push
+   ```
+
+   (Cambia il nome del repository se preferisci un altro identificatore.)
 
 3. **Cosa è nel repository**: codice, `prompts.yaml`, `.env.template`, `README.md`, cartella **`Partite/`** con i `.txt` di esempio. **Non** vengono tracciati `.env`, `venv/`, log `debug-*.log` e (per default) la cartella locale **`Files/`** se la usi solo come dati personali; per versionarla, rimuovi `Files/` da `.gitignore`.
 
