@@ -1,4 +1,15 @@
-# Rinomina un file (stessa directory o percorso completo, sempre dentro la workspace)
+"""
+Tool: rename_file
+
+Cosa fa:
+- Rinomina/sposta un file da `old_path` a `new_path` (sempre dentro la workspace).
+
+Per studenti:
+- Questo è un esempio di tool con *side effects* (modifica il filesystem).
+- Anche se il modello può richiedere il tool, l'operazione viene eseguita solo
+  perché `agent.py` interpreta un `tool_call` e chiama `run(...)`.
+- `resolve_safe_path` impedisce rinomine fuori dalla sandbox.
+"""
 
 from pathlib import Path
 
@@ -25,6 +36,7 @@ TOOL_SPEC = {
 
 
 def run(old_path: str, new_path: str) -> str:
+    # Sandbox su sorgente e destinazione.
     src = resolve_safe_path(old_path)
     dst = resolve_safe_path(new_path)
     if not src.exists():

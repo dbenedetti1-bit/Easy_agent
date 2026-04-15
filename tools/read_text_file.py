@@ -1,4 +1,14 @@
-# Legge un singolo file di testo (dimensione limitata)
+"""
+Tool: read_text_file
+
+Cosa fa:
+- Legge un singolo file di testo (UTF-8) dentro la workspace.
+- Applica un limite di dimensione per evitare di riempire il contesto del modello.
+
+Per studenti:
+- il modello "vede" solo `TOOL_SPEC` e può richiedere questo tool.
+- il programma esegue `run(...)` e poi incolla il risultato in un messaggio `role="tool"`.
+"""
 
 from config import get_tool_context_limits
 from workspace import resolve_safe_path
@@ -20,7 +30,9 @@ TOOL_SPEC = {
 
 
 def run(path: str) -> str:
+    # Limite anti-overflow: evitare output troppo grande nel contesto LLM.
     max_bytes = get_tool_context_limits()["read_single_max_bytes"]
+    # Sandbox: impedisce accessi fuori dalla workspace.
     p = resolve_safe_path(path)
     if not p.exists():
         return f"ERRORE: file non trovato: {path}"

@@ -1,4 +1,15 @@
-# Legge tutti i file .txt in una directory (non ricorsivo), con intestazioni
+"""
+Tool: read_all_txt_in_directory
+
+Cosa fa:
+- Legge tutti i file `.txt` presenti in una cartella (solo quel livello, non ricorsivo).
+- Restituisce un blocco unico con intestazioni, utile per dare "contesto" al modello.
+
+Scelte progettuali (didattiche):
+- Limiti per-file e totali: proteggono il contesto dell'LLM (evita output enormi).
+- Decodifica con `errors="replace"` quando tronchiamo: meglio testo parziale che errore.
+- `resolve_safe_path`: vincola l'accesso alla sola workspace (sandbox).
+"""
 
 from config import get_tool_context_limits
 from workspace import resolve_safe_path
@@ -27,6 +38,7 @@ def run(path: str) -> str:
     max_per_file = lim["read_all_max_per_file"]
     max_total = lim["read_all_max_total"]
 
+    # Sandbox: impedisce letture fuori dalla workspace.
     d = resolve_safe_path(path)
     if not d.exists():
         return f"ERRORE: cartella non trovata: {path}"

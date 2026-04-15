@@ -1,4 +1,17 @@
-# Agente conversazionale da terminale con Ollama e tool sul filesystem
+"""
+Agente conversazionale da terminale con Ollama + tool sul filesystem.
+
+Obiettivo didattico (lettura guidata):
+- questo file gestisce il ciclo di chat e decide *quando* eseguire i tool locali
+  (es. leggere file, elencare directory, rinominare file) richiesti dal modello.
+- i tool vengono esposti al modello tramite "tool specs" (JSON schema) e vengono
+  eseguiti solo se il modello restituisce esplicitamente `tool_calls`.
+
+Punto chiave per studenti:
+- il modello NON esegue codice. Può solo *chiedere* di chiamare una funzione/tool.
+- la decisione operativa è nel loop `run_chat_turn`: se compaiono `tool_calls`,
+  il programma chiama davvero i tool e poi rimanda i risultati al modello.
+"""
 
 import json
 import sys
@@ -36,6 +49,11 @@ def _load_prompts() -> Dict[str, str]:
 
 
 def _msg_to_dict(msg: Any) -> Dict[str, Any]:
+    """Normalizza il messaggio di Ollama in un dizionario Python.
+
+    Ollama può restituire oggetti Pydantic o dict: qui convertiamo tutto in un
+    formato uniforme (`role`, `content`, eventuali `tool_calls`).
+    """
     if msg is None:
         return {}
     if isinstance(msg, dict):
@@ -52,6 +70,11 @@ def _msg_to_dict(msg: Any) -> Dict[str, Any]:
 
 
 def _tool_call_to_dict(tc: Any) -> Dict[str, Any]:
+    """Normalizza un tool call in un dict con campi stabili.
+
+    I tool call possono arrivare come dict o come oggetti (dipende dal client).
+    Noi estraiamo sempre almeno `function.name` e `function.arguments`.
+    """
     if isinstance(tc, dict):
         return dict(tc)
     if hasattr(tc, "model_dump"):
@@ -73,6 +96,13 @@ def _tool_call_to_dict(tc: Any) -> Dict[str, Any]:
 
 
 def _parse_arguments(raw: Any) -> Dict[str, Any]:
+    """Parsa gli argomenti del tool call.
+
+    In molti protocolli (incluso quello tool/function calling) gli argomenti
+    arrivano come stringa JSON: qui li convertiamo in dict per chiamare `run()`.
+    Se il parsing fallisce, ritorniamo `{}` per evitare crash (il tool darà errore
+    di argomenti non validi).
+    """
     if raw is None:
         return {}
     if isinstance(raw, dict):
@@ -97,6 +127,15 @@ def _execute_tool_calls(
     tool_calls: List[Any],
     handlers: Dict[str, Callable[..., str]],
 ) -> List[Dict[str, Any]]:
+    """Esegue realmente i tool richiesti dal modello.
+
+    Importante: qui avviene il passaggio "testo → azione".
+    - Il modello propone uno o più tool call (nome tool + argomenti).
+    - Il programma verifica che il tool esista (`handlers`) e poi chiama la
+      funzione Python corrispondente.
+    - Il risultato viene impacchettato come messaggio `role="tool"` e rimandato
+      al modello nel turno successivo, così può continuare il ragionamento.
+    """
     tool_messages: List[Dict[str, Any]] = []
     for tc in tool_calls:
         d = _tool_call_to_dict(tc)
@@ -125,6 +164,7 @@ def _assistant_has_text(msg: Dict[str, Any]) -> bool:
 
 
 def _normalize_tool_calls(msg: Dict[str, Any]) -> Optional[List[Any]]:
+    """Ritorna la lista di tool calls se presenti, altrimenti None."""
     tc = msg.get("tool_calls")
     if not tc:
         return None
@@ -225,6 +265,9 @@ def run_chat_turn(
             kwargs["options"] = options
         if ollama_tools:
             kwargs["tools"] = ollama_tools
+        # 1) Chiamiamo il modello con la history (e la lista dei tool disponibili).
+        #    Nota: dare i tool al modello NON significa che vengano eseguiti:
+        #    significa solo che il modello *può scegliere* di produrre `tool_calls`.
         resp = client.chat(**kwargs)
         raw_msg = _response_message(resp)
         msg = _msg_to_dict(raw_msg)
@@ -232,7 +275,13 @@ def run_chat_turn(
 
         if tool_calls:
             empty_nudges = 0
-            # Salva il messaggio assistente con tool_calls nella history
+            # 2) QUI il modello ha deciso di usare un tool.
+            #    Il segnale non è nel testo, ma nel campo strutturato `tool_calls`.
+            #    A questo punto l'esecuzione passa dal modello al nostro programma,
+            #    che chiamerà funzioni Python locali.
+            #
+            # Salviamo il messaggio dell'assistente (con i tool_calls) nella history,
+            # così il "tracciato" conversazionale resta completo e riproducibile.
             messages.append(
                 {
                     "role": "assistant",
@@ -240,6 +289,9 @@ def run_chat_turn(
                     "tool_calls": tool_calls,
                 }
             )
+            # 3) Eseguiamo davvero i tool e aggiungiamo i loro risultati alla history.
+            #    Nel giro successivo il modello leggerà questi risultati e produrrà
+            #    una risposta finale o ulteriori tool_calls.
             new_tool_msgs = _execute_tool_calls(tool_calls, handlers)
             messages.extend(new_tool_msgs)
             continue

@@ -1,4 +1,14 @@
-# Elenca file e sottocartelle in una directory (dentro la workspace)
+"""
+Tool: list_directory
+
+Cosa fa:
+- Elenca (non ricorsivamente) i nomi di file e sottocartelle in una directory.
+
+Nota didattica sul tool calling:
+- `TOOL_SPEC` è la "firma" che viene mostrata al modello (nome + descrizione + parametri).
+- `run(...)` è il codice Python che viene eseguito *davvero* quando, in `agent.py`,
+  il modello produce un `tool_call` con `name="list_directory"`.
+"""
 
 from workspace import resolve_safe_path
 
@@ -19,6 +29,7 @@ TOOL_SPEC = {
 
 
 def run(path: str) -> str:
+    # `resolve_safe_path` impedisce che il tool esca dalla workspace (sandbox).
     d = resolve_safe_path(path)
     if not d.exists():
         return f"ERRORE: la cartella non esiste: {path}"

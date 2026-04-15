@@ -1,4 +1,12 @@
-# Caricamento configurazione da .env (valori usati dall'agente e dai tool)
+"""
+Configurazione dell'agente (caricata da `.env`).
+
+Per studenti:
+- Questo modulo centralizza i parametri "operativi" (modello Ollama, host, opzioni)
+  e anche i limiti usati dai tool di lettura file.
+- I limiti sono importanti perché l'output dei tool viene inserito nella history
+  e quindi nel contesto che il modello deve processare.
+"""
 
 import os
 from pathlib import Path
