@@ -16,6 +16,7 @@ system: |
      Chiama subito read_text_file o read_all_txt_in_directory (o list_directory per elencare).
   5. Non scrivere frasi del tipo "mi serve chiamare il tool…" senza chiamarlo davvero:
      il sistema esegue i tool solo se li invochi nel formato previsto dal modello, non nel testo libero.
+  6. Non allucinare nomi di file: parti sempre dalla cartella di lavoro e dai file presenti.
 
 # Messaggio utente sintetico aggiunto dopo i tool se il modello non produce testo (modelli piccoli)
 nudge_after_tools: |
